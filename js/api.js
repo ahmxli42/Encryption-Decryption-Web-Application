@@ -121,4 +121,13 @@ export const keygenAPI = {
         apiFetch('/keygen/random-passphrase')
 };
 
+// AI API
+export const aiAPI = {
+    analyze: (cipher, input_text, output_text, key) =>
+        apiFetch('/ai/analyze', { 
+            method: 'POST', 
+            body: JSON.stringify({ cipher, input_text, output_text, key }) 
+        })
+};
+
 export { getToken, setToken, removeToken };

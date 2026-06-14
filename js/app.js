@@ -4,8 +4,9 @@
  */
 
 import ui from './ui.js';
-import { cipherAPI, keygenAPI, authAPI, getToken, removeToken } from './api.js';
-import { checkAuthOnLoad } from './auth.js';
+import { cipherAPI, keygenAPI, authAPI, aiAPI, getToken, removeToken } from './api.js';
+import { checkAuthOnLoad, currentUser } from './auth.js';
+import { initHistorySection } from './history.js';
 // We'll keep the fallback modules for offline mode
 import caesar from './ciphers/caesar.js';
 import vigenere from './ciphers/vigenere.js';
@@ -56,10 +57,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 6. Scroll listener for navbar
     window.addEventListener('scroll', () => {
         const nav = document.getElementById('main-navbar');
-        if (window.scrollY > 20) {
-            nav.classList.add('navbar-scrolled');
-        } else {
-            nav.classList.remove('navbar-scrolled');
+        if (nav) {
+            if (window.scrollY > 20) {
+                nav.classList.add('navbar-scrolled');
+            } else {
+                nav.classList.remove('navbar-scrolled');
+            }
         }
     });
 
@@ -87,10 +90,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 const checkBackendStatus = async () => {
     try {
-        // Simple ping or just try to fetch profile
         await authAPI.getMe();
     } catch (err) {
-        document.getElementById('offline-banner').style.display = 'block';
+        const banner = document.getElementById('offline-banner');
+        if (banner) banner.style.display = 'block';
         window.state.isOffline = true;
     }
 };
@@ -98,7 +101,9 @@ const checkBackendStatus = async () => {
 const setupGlobalHandlers = () => {
     window.showSection = (sectionId) => {
         ui.switchSection(sectionId);
-        if (sectionId === 'history') loadHistory();
+        if (sectionId === 'history') initHistorySection();
+        if (sectionId === 'library') loadLibrary();
+        if (sectionId === 'profile') loadProfile();
     };
 
     window.handleLogout = () => {
@@ -133,17 +138,26 @@ const setupGlobalHandlers = () => {
         // Update Info Card
         const rating = strength.rateCipher(cipherId);
         if (rating) {
-            document.getElementById('info-name').innerText = rating.name;
-            document.getElementById('info-icon').innerText = getCipherEmoji(cipherId);
-            document.getElementById('info-badge').innerText = rating.type.toUpperCase();
-            document.getElementById('info-badge').className = `badge badge-${rating.type.toLowerCase()}`;
-            document.getElementById('info-description').innerText = rating.recommendation;
-            document.getElementById('info-security').innerText = `${rating.score}/10 (${rating.broken ? 'Broken' : 'Secure'})`;
-            document.getElementById('info-key-type').innerText = rating.keySpace;
+            const infoName = document.getElementById('info-name');
+            const infoIcon = document.getElementById('info-icon');
+            const infoBadge = document.getElementById('info-badge');
+            const infoDesc = document.getElementById('info-description');
+            const infoSec = document.getElementById('info-security');
+            const infoKeyType = document.getElementById('info-key-type');
+            
+            if (infoName) infoName.innerText = rating.name;
+            if (infoIcon) infoIcon.innerText = getCipherEmoji(cipherId);
+            if (infoBadge) {
+                infoBadge.innerText = rating.type.toUpperCase();
+                infoBadge.className = `badge badge-${rating.type.toLowerCase()}`;
+            }
+            if (infoDesc) infoDesc.innerText = rating.recommendation;
+            if (infoSec) infoSec.innerText = `${rating.score}/10 (${rating.broken ? 'Broken' : 'Secure'})`;
+            if (infoKeyType) infoKeyType.innerText = rating.keySpace;
             ui.animateStrengthBar(rating.score);
             
             const infoCard = document.getElementById('cipher-info-card');
-            infoCard.className = `cipher-info-card ${rating.type.toLowerCase()}`;
+            if (infoCard) infoCard.className = `cipher-info-card ${rating.type.toLowerCase()}`;
         }
 
         // Toggle Key Fields
@@ -154,37 +168,95 @@ const setupGlobalHandlers = () => {
         const keyActions = document.getElementById('key-actions');
         
         // Key visibility
-        const noKeyCiphers = ['atbash', 'rot13', 'sha256'];
-        keySection.style.display = noKeyCiphers.includes(cipherId) ? 'none' : 'block';
-        rsaKeys.style.display = (cipherId === 'rsa') ? 'block' : 'none';
-        if (cipherId === 'rsa') keySection.style.display = 'none';
+        const noKeyCiphers = ['atbash', 'rot13', 'sha256', 'caesar'];
+        if (keySection) keySection.style.display = noKeyCiphers.includes(cipherId) ? 'none' : 'block';
+        if (rsaKeys) rsaKeys.style.display = (cipherId === 'rsa') ? 'block' : 'none';
+        if (cipherId === 'rsa' && keySection) keySection.style.display = 'none';
 
         // SHA-256 special case
         if (cipherId === 'sha256') {
-            decryptBtn.style.display = 'none';
-            encryptBtn.textContent = 'HASH';
+            if (decryptBtn) decryptBtn.style.display = 'none';
+            if (encryptBtn) encryptBtn.textContent = 'HASH';
         } else {
-            decryptBtn.style.display = 'inline-flex';
-            encryptBtn.textContent = 'ENCRYPT';
+            if (decryptBtn) decryptBtn.style.display = 'inline-flex';
+            if (encryptBtn) encryptBtn.textContent = 'ENCRYPT';
         }
 
         // Key actions (Generate buttons)
-        keyActions.innerHTML = '';
-        if (cipherId === 'aes') {
-            const btn = document.createElement('button');
-            btn.className = 'btn btn-secondary';
-            btn.style.padding = '8px 16px';
-            btn.textContent = 'Generate AES Key';
-            btn.onclick = generateAESKey;
-            keyActions.appendChild(btn);
+        if (keyActions) {
+            keyActions.innerHTML = '';
+            if (cipherId === 'aes') {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-secondary';
+                btn.style.padding = '8px 16px';
+                btn.textContent = 'Generate AES Key';
+                btn.onclick = generateAESKey;
+                keyActions.appendChild(btn);
+            }
+            if (cipherId === 'caesar') {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-ghost';
+                btn.style.fontSize = '12px';
+                btn.textContent = '⚙️ Use custom shift (Default: 3)';
+                btn.onclick = () => {
+                    keySection.style.display = 'block';
+                    btn.style.display = 'none';
+                };
+                keyActions.appendChild(btn);
+            }
         }
 
         // Update key placeholder
         const keyInput = document.getElementById('cipher-key');
-        if (cipherId === 'caesar') keyInput.placeholder = "Enter shift (0-25)...";
-        else if (cipherId === 'railfence') keyInput.placeholder = "Enter rails (2-10)...";
-        else keyInput.placeholder = "Enter keyword...";
+        if (keyInput) {
+            if (cipherId === 'caesar') {
+                keyInput.placeholder = "Shift (Default: 3)";
+                keyInput.value = ""; 
+            }
+            else if (cipherId === 'railfence') keyInput.placeholder = "Enter rails (2-10)...";
+            else keyInput.placeholder = "Enter keyword...";
+        }
     };
+
+const runAIAnalysis = async (input, output, cipher, key) => {
+    const panel = document.getElementById('ai-analysis-panel');
+    const status = document.getElementById('ai-status');
+    const textEl = document.getElementById('ai-analysis-text');
+    const bar = document.getElementById('ai-entropy-bar');
+    const leakage = document.getElementById('ai-leakage-badge');
+    const rec = document.getElementById('ai-recommendation-text');
+
+    if (!panel || window.state.isOffline) return;
+
+    panel.style.display = 'block';
+    status.innerText = 'AI is analyzing security...';
+    textEl.innerText = 'Thinking...';
+    bar.style.width = '0%';
+    leakage.className = 'badge badge-secure';
+    leakage.innerText = 'Analyzing...';
+    rec.innerText = 'Waiting for analysis...';
+
+    try {
+        const data = await aiAPI.analyze(cipher, input, output, key);
+        status.innerText = 'Analysis Complete';
+        ui.showTypewriterText(textEl, data.analysis, 10);
+        bar.style.width = `${data.entropy_score * 100}%`;
+        
+        if (data.leakage_detected) {
+            leakage.className = 'badge badge-broken';
+            leakage.innerText = 'Leakage Detected';
+        } else {
+            leakage.className = 'badge badge-secure';
+            leakage.innerText = 'No Leakage Detected';
+        }
+        
+        rec.innerText = data.recommendation;
+    } catch (err) {
+        status.innerText = 'Analysis Failed';
+        textEl.innerText = `Error: ${err.message}`;
+        console.error("AI Analysis error:", err);
+    }
+};
 
     window.handleCipherAction = async (mode) => {
         const input = document.getElementById('input-text').value;
@@ -201,10 +273,14 @@ const setupGlobalHandlers = () => {
 
         // Set loading states
         ui.setShimmer(outputEl, true);
-        encryptBtn.classList.add('btn-loading');
-        decryptBtn.classList.add('btn-loading');
-        encryptBtn.disabled = true;
-        decryptBtn.disabled = true;
+        if (encryptBtn) {
+            encryptBtn.classList.add('btn-loading');
+            encryptBtn.disabled = true;
+        }
+        if (decryptBtn) {
+            decryptBtn.classList.add('btn-loading');
+            decryptBtn.disabled = true;
+        }
 
         let result = '';
         let time = 0;
@@ -216,9 +292,10 @@ const setupGlobalHandlers = () => {
                 if (window.state.selectedCipher === 'sha256') {
                     resp = await cipherAPI.hash(input, 'sha256');
                     result = resp.hash_hex;
+                    time = resp.execution_time_ms || 0;
                 } else {
                     let shift = null, rails = null;
-                    if (window.state.selectedCipher === 'caesar') shift = parseInt(key) || 0;
+                    if (window.state.selectedCipher === 'caesar') shift = parseInt(key) || 3;
                     if (window.state.selectedCipher === 'railfence') rails = parseInt(key) || 2;
                     
                     if (mode === 'encrypt') {
@@ -255,39 +332,56 @@ const setupGlobalHandlers = () => {
             ui.setShimmer(outputEl, false);
             ui.showTypewriterText(outputEl, result);
             ui.updateStats(input, result, time);
-            encryptBtn.classList.remove('btn-loading');
-            decryptBtn.classList.remove('btn-loading');
-            encryptBtn.disabled = false;
-            decryptBtn.disabled = false;
+            if (encryptBtn) {
+                encryptBtn.classList.remove('btn-loading');
+                encryptBtn.disabled = false;
+            }
+            if (decryptBtn) {
+                decryptBtn.classList.remove('btn-loading');
+                decryptBtn.disabled = false;
+            }
+            
+            // Trigger AI Analysis for Encryption
+            if (result && mode === 'encrypt') {
+                runAIAnalysis(input, result, window.state.selectedCipher, key);
+            } else {
+                document.getElementById('ai-analysis-panel').style.display = 'none';
+            }
         }
     };
 };
 
 const setupInputListeners = () => {
     const input = document.getElementById('input-text');
-    input.addEventListener('input', (e) => {
-        document.getElementById('input-counter').innerText = `${e.target.value.length} chars`;
-    });
+    if (input) {
+        input.addEventListener('input', (e) => {
+            const counter = document.getElementById('input-counter');
+            if (counter) counter.innerText = `${e.target.value.length} chars`;
+        });
 
-    window.clearInput = () => {
-        input.value = '';
-        document.getElementById('input-counter').innerText = '0 chars';
-        input.focus();
-    };
+        window.clearInput = () => {
+            input.value = '';
+            const counter = document.getElementById('input-counter');
+            if (counter) counter.innerText = '0 chars';
+            input.focus();
+        };
 
-    window.swapIO = () => {
-        const output = document.getElementById('output-text');
-        const temp = input.value;
-        input.value = output.value;
-        output.value = temp;
-        document.getElementById('input-counter').innerText = `${input.value.length} chars`;
-        document.getElementById('output-counter').innerText = `${output.value.length} chars`;
-        ui.showNotification("Input and Output swapped", "info");
-    };
+        window.swapIO = () => {
+            const output = document.getElementById('output-text');
+            const temp = input.value;
+            input.value = output.value;
+            output.value = temp;
+            const inCounter = document.getElementById('input-counter');
+            const outCounter = document.getElementById('output-counter');
+            if (inCounter) inCounter.innerText = `${input.value.length} chars`;
+            if (outCounter) outCounter.innerText = `${output.value.length} chars`;
+            ui.showNotification("Input and Output swapped", "info");
+        };
+    }
 
     window.copyOutput = () => {
         const output = document.getElementById('output-text');
-        ui.copyToClipboard(output.value);
+        if (output) ui.copyToClipboard(output.value);
     };
 
     window.downloadOutput = () => {
@@ -342,12 +436,14 @@ const runLocalCipher = async (input, key, mode) => {
 const generateAESKey = async () => {
     try {
         const data = await keygenAPI.generateAES(256);
-        document.getElementById('cipher-key').value = data.key_hex;
+        const keyInput = document.getElementById('cipher-key');
+        if (keyInput) keyInput.value = data.key_hex;
         window.state.aesKey = data.key_hex;
         ui.showNotification("Secure AES-256 Key generated", "success");
     } catch (err) {
         const { keyHex } = await aes.generateKey();
-        document.getElementById('cipher-key').value = keyHex;
+        const keyInput = document.getElementById('cipher-key');
+        if (keyInput) keyInput.value = keyHex;
         window.state.aesKey = keyHex;
         ui.showNotification("AES Key generated (local)", "info");
     }
@@ -356,14 +452,105 @@ const generateAESKey = async () => {
 window.generateRSAKeys = async () => {
     try {
         const data = await keygenAPI.generateRSA(2048);
-        document.getElementById('rsa-public-key').value = data.public_key_pem;
-        document.getElementById('rsa-private-key').value = data.private_key_pem;
+        const pub = document.getElementById('rsa-public-key');
+        const priv = document.getElementById('rsa-private-key');
+        if (pub) pub.value = data.public_key_pem;
+        if (priv) priv.value = data.private_key_pem;
         ui.showNotification("RSA-2048 Key Pair generated", "success");
     } catch (err) {
         const keys = await rsa.generateKeyPair();
-        document.getElementById('rsa-public-key').value = keys.publicKeyPem;
-        document.getElementById('rsa-private-key').value = keys.privateKeyPem;
+        const pub = document.getElementById('rsa-public-key');
+        const priv = document.getElementById('rsa-private-key');
+        if (pub) pub.value = keys.publicKeyPem;
+        if (priv) priv.value = keys.privateKeyPem;
         ui.showNotification("RSA Key Pair generated (local)", "info");
+    }
+};
+
+// --- KEY GEN SECTION HANDLERS ---
+window.deriveKey = async () => {
+    const input = document.getElementById('passphrase-input');
+    const result = document.getElementById('derived-key-result');
+    if (!input || !input.value) return ui.showNotification("Enter passphrase", "warning");
+
+    try {
+        const data = await keygenAPI.deriveFromPassphrase(input.value);
+        if (result) result.innerText = `Derived Key: ${data.derived_key_hex}\nStrength: ${data.strength_score}/10`;
+    } catch (err) {
+        ui.showNotification("Derivation failed", "error");
+    }
+};
+
+window.generateRandomPassphrase = async () => {
+    const result = document.getElementById('random-passphrase-result');
+    try {
+        const data = await keygenAPI.randomPassphrase();
+        if (result) result.innerText = data.passphrase;
+    } catch (err) {
+        ui.showNotification("Generation failed", "error");
+    }
+};
+
+// --- LIBRARY SECTION HANDLERS ---
+const loadLibrary = async () => {
+    const list = document.getElementById('library-list');
+    if (!list) return;
+    list.innerHTML = '<div class="spinner"></div>';
+
+    try {
+        const ciphers = await cipherAPI.getCiphers();
+        list.innerHTML = ciphers.map(c => `
+            <div class="stat-card">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <h3>${c.name}</h3>
+                    <span class="badge badge-${c.type.toLowerCase()}">${c.type}</span>
+                </div>
+                <p class="text-muted" style="margin: 12px 0;">${c.description}</p>
+                <div style="font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div><strong>Security:</strong> ${c.security_score}/10</div>
+                    <div><strong>Year:</strong> ${c.year_created}</div>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        list.innerHTML = '<p>Failed to load cipher library.</p>';
+    }
+};
+
+// --- PROFILE SECTION HANDLERS ---
+const loadProfile = () => {
+    const user = currentUser;
+    if (!user) return;
+
+    const username = document.getElementById('profile-username');
+    const email = document.getElementById('profile-email');
+    const avatar = document.getElementById('profile-avatar');
+    
+    if (username) username.innerText = user.username;
+    if (email) email.innerText = user.email;
+    if (avatar) avatar.innerText = user.username.charAt(0).toUpperCase();
+
+    const form = document.getElementById('profile-form');
+    if (form) {
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const newUsername = document.getElementById('update-username').value;
+            const newEmail = document.getElementById('update-email').value;
+            
+            const data = {};
+            if (newUsername) data.username = newUsername;
+            if (newEmail) data.email = newEmail;
+            
+            if (Object.keys(data).length === 0) return;
+
+            try {
+                const updated = await authAPI.update(data);
+                ui.showNotification("Profile updated successfully", "success");
+                loadProfile(); // Refresh
+            } catch (err) {
+                ui.showNotification(err.message, "error");
+            }
+        };
     }
 };
 
@@ -373,8 +560,10 @@ window.runBruteForce = async () => {
     const btn = document.getElementById('run-brute-btn');
     if (!input) return ui.showNotification("Enter ciphertext first", "warning");
 
-    btn.classList.add('btn-loading');
-    btn.disabled = true;
+    if (btn) {
+        btn.classList.add('btn-loading');
+        btn.disabled = true;
+    }
 
     try {
         let results;
@@ -388,8 +577,10 @@ window.runBruteForce = async () => {
     } catch (err) {
         ui.showNotification("Brute force failed", "error");
     } finally {
-        btn.classList.remove('btn-loading');
-        btn.disabled = false;
+        if (btn) {
+            btn.classList.remove('btn-loading');
+            btn.disabled = false;
+        }
     }
 };
 
@@ -398,15 +589,18 @@ window.runFrequencyAnalysis = () => {
     const input = document.getElementById('analysis-input').value;
     if (!input) return ui.showNotification("Enter text to analyze", "warning");
 
-    document.getElementById('analysis-results').style.display = 'block';
+    const results = document.getElementById('analysis-results');
+    if (results) results.style.display = 'block';
     const data = frequency.analyzeFrequency(input);
     ui.showFrequencyChart(data.frequencies);
     
     const ic = data.indexOfCoincidence;
-    document.getElementById('stat-ic').innerText = ic.toFixed(4);
+    const icEl = document.getElementById('stat-ic');
+    if (icEl) icEl.innerText = ic.toFixed(4);
     
     const detected = frequency.detectCipher(input);
-    document.getElementById('stat-detected').innerText = detected;
+    const detEl = document.getElementById('stat-detected');
+    if (detEl) detEl.innerText = detected;
     
     // Add staggered animations to stat cards
     document.querySelectorAll('.stat-card').forEach((card, i) => {
@@ -414,74 +608,3 @@ window.runFrequencyAnalysis = () => {
     });
 };
 
-// --- HISTORY ---
-const loadHistory = async () => {
-    const list = document.getElementById('history-list');
-    const empty = document.getElementById('history-empty');
-    list.innerHTML = '<div class="spinner" style="margin: 40px auto;"></div>';
-    empty.style.display = 'none';
-
-    try {
-        const data = await cipherAPI.getHistory(window.state.historyPage);
-        const history = data.history;
-        list.innerHTML = '';
-        
-        if (history.length === 0) {
-            empty.style.display = 'block';
-            return;
-        }
-
-        history.forEach((item, index) => {
-            const div = document.createElement('div');
-            div.className = `history-item stagger-${(index % 9) + 1} ${item.is_favorite ? 'favorited' : ''}`;
-            div.innerHTML = `
-                <div style="font-size: 24px;">${getCipherEmoji(item.cipher_type)}</div>
-                <div style="flex: 1;">
-                    <div style="font-weight: 600; color: var(--text-primary);">${item.cipher_type.toUpperCase()}</div>
-                    <div style="font-size: 12px; color: var(--text-muted);">${new Date(item.created_at).toLocaleString()}</div>
-                </div>
-                <div style="text-align: right;">
-                    <button class="btn-ghost" onclick="toggleFavorite(${item.id})">${item.is_favorite ? '⭐' : '☆'}</button>
-                    <button class="btn-ghost" onclick="deleteHistory(${item.id})">🗑️</button>
-                </div>
-            `;
-            div.onclick = (e) => {
-                if (e.target.tagName !== 'BUTTON') {
-                    document.getElementById('input-text').value = item.input_text;
-                    document.getElementById('output-text').value = item.output_text;
-                    window.selectCipher(item.cipher_type);
-                    window.showSection('encrypt');
-                }
-            };
-            list.appendChild(div);
-        });
-    } catch (err) {
-        list.innerHTML = '<p style="text-align:center; padding:20px;">Failed to load history.</p>';
-    }
-};
-
-window.changeHistoryPage = (delta) => {
-    window.state.historyPage = Math.max(1, window.state.historyPage + delta);
-    loadHistory();
-};
-
-window.toggleFavorite = async (id) => {
-    try {
-        await cipherAPI.toggleFavorite(id);
-        loadHistory(); // Reload to show update
-        ui.showNotification("Favorite toggled", "success");
-    } catch (err) {
-        ui.showNotification("Failed to toggle favorite", "error");
-    }
-};
-
-window.deleteHistory = async (id) => {
-    if (!confirm("Delete this history item?")) return;
-    try {
-        await cipherAPI.deleteHistory(id);
-        loadHistory();
-        ui.showNotification("Item deleted", "info");
-    } catch (err) {
-        ui.showNotification("Failed to delete", "error");
-    }
-};

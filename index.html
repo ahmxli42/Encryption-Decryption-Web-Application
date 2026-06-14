@@ -184,6 +184,35 @@
                         <button id="decrypt-btn" class="btn btn-secondary" onclick="handleCipherAction('decrypt')">DECRYPT</button>
                         <span id="execution-time" style="font-size: 12px; color: var(--text-muted); margin-left: auto;"></span>
                     </div>
+
+                    <!-- AI Analysis Panel -->
+                    <div id="ai-analysis-panel" class="ai-panel" style="display: none; margin-top: 32px;">
+                        <div class="ai-panel-header">
+                            <div class="ai-badge">
+                                <span class="ai-pulse"></span>
+                                AI Security Analysis
+                            </div>
+                            <div id="ai-status" class="ai-status">Analyzing output...</div>
+                        </div>
+                        <div class="ai-panel-body">
+                            <div class="ai-thought-box">
+                                <p id="ai-analysis-text" class="ai-text"></p>
+                            </div>
+                            <div class="ai-metrics">
+                                <div class="ai-metric">
+                                    <div class="metric-label">Output Entropy</div>
+                                    <div class="metric-bar-track">
+                                        <div id="ai-entropy-bar" class="metric-bar-fill"></div>
+                                    </div>
+                                </div>
+                                <div id="ai-leakage-badge" class="badge badge-secure">No Leakage Detected</div>
+                            </div>
+                            <div class="ai-recommendation">
+                                <strong>💡 Recommendation:</strong>
+                                <span id="ai-recommendation-text"></span>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- Brute Force Section -->
@@ -240,6 +269,87 @@
                     </div>
                 </section>
 
+                <!-- Key Generator Section -->
+                <section id="section-keygen" class="app-section" style="display: none;">
+                    <div class="section-hero">
+                        <h1 class="section-title">Key Generator</h1>
+                        <p class="section-subtitle">Generate cryptographically secure keys and passphrases for various algorithms.</p>
+                    </div>
+                    <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                        <div class="stat-card">
+                            <h3>AES Key Generator</h3>
+                            <p class="text-muted">Generate secure keys for AES-128 or AES-256.</p>
+                            <div style="margin-top: 16px;">
+                                <button class="btn btn-primary" onclick="generateAESKey()">Generate 256-bit Key</button>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>RSA Key Pair</h3>
+                            <p class="text-muted">Generate public and private key pairs (1024, 2048, or 4096 bits).</p>
+                            <div style="margin-top: 16px;">
+                                <button class="btn btn-primary" onclick="generateRSAKeys()">Generate Key Pair</button>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Passphrase Derivation</h3>
+                            <p class="text-muted">Derive a secure key from a custom passphrase using SHA-256.</p>
+                            <div style="margin-top: 16px; display: flex; gap: 8px;">
+                                <input type="text" id="passphrase-input" class="key-input" style="flex: 1;" placeholder="Enter passphrase...">
+                                <button class="btn btn-secondary" onclick="deriveKey()">Derive</button>
+                            </div>
+                            <div id="derived-key-result" style="margin-top: 12px; font-family: 'JetBrains Mono'; font-size: 12px; word-break: break-all; color: var(--text-secondary);"></div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Random Passphrase</h3>
+                            <p class="text-muted">Generate a high-entropy, easy-to-remember random passphrase.</p>
+                            <div style="margin-top: 16px;">
+                                <button class="btn btn-secondary" onclick="generateRandomPassphrase()">Generate Passphrase</button>
+                            </div>
+                            <div id="random-passphrase-result" style="margin-top: 12px; font-weight: 600; color: var(--brand-primary); font-size: 18px;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Cipher Library Section -->
+                <section id="section-library" class="app-section" style="display: none;">
+                    <div class="section-hero">
+                        <h1 class="section-title">Cipher Library</h1>
+                        <p class="section-subtitle">Reference guide for all supported encryption and hashing algorithms.</p>
+                    </div>
+                    <div id="library-list" class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                        <!-- Loaded via JS -->
+                    </div>
+                </section>
+
+                <!-- Profile Section -->
+                <section id="section-profile" class="app-section" style="display: none;">
+                    <div class="section-hero">
+                        <h1 class="section-title">My Profile</h1>
+                        <p class="section-subtitle">Manage your account settings and view your activity stats.</p>
+                    </div>
+                    <div class="stat-card" style="max-width: 500px; margin: 0 auto;">
+                        <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px;">
+                            <div id="profile-avatar" style="width: 80px; height: 80px; background: var(--gradient-brand); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 800; box-shadow: var(--shadow-brand);">U</div>
+                            <div>
+                                <h2 id="profile-username" style="margin-bottom: 4px;">Username</h2>
+                                <p id="profile-email" class="text-muted">user@example.com</p>
+                            </div>
+                        </div>
+                        <hr style="border: none; border-top: 1px solid var(--border-light); margin: 24px 0;">
+                        <form id="profile-form" class="auth-form">
+                            <div class="field">
+                                <label class="field-label">Update Username</label>
+                                <input type="text" id="update-username" class="field-input" placeholder="New username">
+                            </div>
+                            <div class="field" style="margin-top: 16px;">
+                                <label class="field-label">Update Email</label>
+                                <input type="email" id="update-email" class="field-input" placeholder="New email">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 24px;">Save Changes</button>
+                        </form>
+                    </div>
+                </section>
+
                 <!-- History Section -->
                 <section id="section-history" class="app-section" style="display: none;">
                     <div class="section-hero">
@@ -247,19 +357,42 @@
                         <p class="section-subtitle">Manage your previous operations and access your favorite encryptions.</p>
                     </div>
 
-                    <div id="history-list" class="history-list">
+                    <!-- Stats Row -->
+                    <div id="history-stats-row" class="grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px;">
+                        <!-- Stat cards injected here -->
+                    </div>
+
+                    <!-- Filters Bar -->
+                    <div class="history-filters" style="display: flex; gap: 12px; margin-bottom: 24px; align-items: center; background: var(--bg-surface); padding: 16px; border-radius: var(--radius-md); border: 1.5px solid var(--border-light);">
+                        <select id="filter-cipher" class="key-input" style="padding: 8px 12px; min-width: 150px;">
+                            <option value="">All Ciphers</option>
+                            <option value="caesar">Caesar</option>
+                            <option value="vigenere">Vigenere</option>
+                            <option value="atbash">Atbash</option>
+                            <option value="railfence">Rail Fence</option>
+                            <option value="playfair">Playfair</option>
+                            <option value="rot13">ROT13</option>
+                            <option value="aes">AES-256</option>
+                            <option value="rsa">RSA-2048</option>
+                            <option value="sha256">SHA-256</option>
+                        </select>
+                        <select id="filter-operation" class="key-input" style="padding: 8px 12px; min-width: 150px;">
+                            <option value="">All Operations</option>
+                            <option value="encrypt">Encryption</option>
+                            <option value="decrypt">Decryption</option>
+                            <option value="hash">Hashing</option>
+                            <option value="bruteforce">Brute Force</option>
+                        </select>
+                        <button id="btn-clear-filters" class="btn btn-ghost">Clear Filters</button>
+                        <button id="btn-clear-all-history" class="btn btn-secondary" style="margin-left: auto; color: var(--brand-danger); border-color: var(--brand-danger);">Clear All History</button>
+                    </div>
+
+                    <div id="history-list" class="history-list" style="display: flex; flex-direction: column; gap: 12px;">
                         <!-- History items injected here -->
                     </div>
 
-                    <div id="history-empty" style="display: none; text-align: center; padding: 48px;">
-                        <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
-                        <h3>No history yet</h3>
-                        <p class="text-muted">Your encryption and decryption tasks will appear here.</p>
-                    </div>
-
-                    <div class="pagination" style="display: flex; justify-content: center; gap: 16px; margin-top: 32px;">
-                        <button class="btn btn-ghost" id="history-prev" onclick="changeHistoryPage(-1)">Previous</button>
-                        <button class="btn btn-ghost" id="history-next" onclick="changeHistoryPage(1)">Next</button>
+                    <div id="history-pagination" style="display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 32px;">
+                        <!-- Pagination injected here -->
                     </div>
                 </section>
             </main>

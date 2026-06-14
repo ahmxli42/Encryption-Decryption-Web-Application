@@ -12,6 +12,7 @@ from backend.auth import auth_router, limiter
 from backend.routes.cipher import cipher_router
 from backend.routes.history import history_router
 from backend.routes.keygen import keygen_router
+from backend.routes.ai import ai_router
 from backend.middleware.rate_limit import rate_limit_exceeded_handler
 
 @asynccontextmanager
@@ -45,6 +46,7 @@ app.include_router(auth_router)
 app.include_router(cipher_router)
 app.include_router(history_router)
 app.include_router(keygen_router)
+app.include_router(ai_router)
 
 @app.get("/")
 async def root():

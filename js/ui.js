@@ -6,11 +6,16 @@
 // --- UTILITIES ---
 
 export const showTypewriterText = (element, text, speed = 5) => {
-    element.value = '';
+    const isInput = element.tagName === 'INPUT' || element.tagName === 'TEXTAREA';
+    if (isInput) element.value = '';
+    else element.textContent = '';
+    
     let i = 0;
     const interval = setInterval(() => {
         if (i < text.length) {
-            element.value += text[i];
+            if (isInput) element.value += text[i];
+            else element.textContent += text[i];
+            
             element.scrollTop = element.scrollHeight;
             i++;
         } else {

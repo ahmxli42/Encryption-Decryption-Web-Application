@@ -119,6 +119,10 @@
       align-items: center;
     }
 
+    #typewriterMain, #typewriterSub {
+      white-space: pre-wrap;
+    }
+
     #splashSubheading {
       font-family: 'Inter', sans-serif;
       font-weight: 400;
@@ -696,14 +700,23 @@
     }
 
     function typewrite(elementId, text, speed, onDone) {
+      console.log(`[Typewriter] Starting for ${elementId}`);
       const el = document.getElementById(elementId);
+      if (!el) {
+        console.warn(`[Typewriter] Element ${elementId} not found`);
+        if (onDone) onDone();
+        return;
+      }
+      
       el.textContent = '';
       let i = 0;
       const interval = setInterval(() => {
-        el.textContent += text[i];
-        i++;
-        if (i >= text.length) {
+        if (i < text.length) {
+          el.textContent += text.charAt(i);
+          i++;
+        } else {
           clearInterval(interval);
+          console.log(`[Typewriter] Finished for ${elementId}`);
           if (onDone) onDone();
         }
       }, speed);
@@ -744,7 +757,9 @@
       setTimeout(() => {
         cursorMain.style.display = 'none';
         cursorSub.style.display = 'inline-block';
-        typewrite('typewriterSub', 'A project by Ahmed Ali & Bilal Tahir', 45);
+        typewrite('typewriterSub', 'A project by Ahmed Ali & Bilal Tahir', 45, () => {
+          cursorSub.style.display = 'none';
+        });
       }, 3000);
 
       // 4700ms -> loading bar & init text
