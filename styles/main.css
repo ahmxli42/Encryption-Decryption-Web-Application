@@ -1,0 +1,281 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Cal Sans is often a local font or served via a specific provider, 
+   but for this project, if not available, we will fall back to Inter or a geometric sans.
+   Since I cannot "load" a local font, I will use a high-quality alternative if Cal Sans isn't on Google Fonts.
+   Actually, Cal Sans is available on some CDNs or we can use a similar look.
+   I'll stick to Inter and JetBrains Mono as primary and use a clean sans for headers.
+*/
+
+:root {
+  /* Backgrounds */
+  --bg-base: #F8F9FF;           /* very slightly blue-tinted white — main bg */
+  --bg-surface: #FFFFFF;        /* pure white — cards, panels */
+  --bg-elevated: #F0F2FF;       /* slightly blue — hover states, selected */
+  --bg-subtle: #EEF0FF;         /* section backgrounds */
+  --bg-overlay: rgba(10,10,40,0.5); /* modal overlays */
+
+  /* Brand — electric indigo/violet system */
+  --brand-primary: #4F46E5;     /* indigo — main CTA, active states */
+  --brand-secondary: #7C3AED;   /* violet — secondary actions */
+  --brand-accent: #06B6D4;      /* cyan — highlights, success states */
+  --brand-danger: #EF4444;      /* red — errors, warnings */
+  --brand-warning: #F59E0B;     /* amber — caution states */
+  --brand-success: #10B981;     /* emerald — success states */
+
+  /* Glow versions for animation */
+  --glow-primary: rgba(79, 70, 229, 0.25);
+  --glow-accent: rgba(6, 182, 212, 0.25);
+  --glow-success: rgba(16, 185, 129, 0.20);
+  --glow-danger: rgba(239, 68, 68, 0.20);
+
+  /* Text */
+  --text-primary: #0F0E2E;      /* near-black with slight blue — headings */
+  --text-secondary: #4B5563;    /* gray — body text */
+  --text-muted: #9CA3AF;        /* light gray — hints, labels */
+  --text-inverse: #FFFFFF;      /* on dark/colored backgrounds */
+  --text-brand: #4F46E5;        /* indigo — links, active nav */
+
+  /* Borders */
+  --border-light: #E5E7EB;      /* default borders */
+  --border-medium: #D1D5DB;     /* stronger borders */
+  --border-brand: #4F46E5;      /* active/focused borders */
+  --border-focus: rgba(79, 70, 229, 0.4); /* focus rings */
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-brand: 0 8px 32px rgba(79, 70, 229, 0.28);
+  --shadow-accent: 0 8px 32px rgba(6, 182, 212, 0.28);
+  --shadow-float: 0 20px 60px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.08);
+
+  /* Spacing */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+  --gradient-accent: linear-gradient(135deg, #06B6D4 0%, #4F46E5 100%);
+  --gradient-surface: linear-gradient(135deg, #F8F9FF 0%, #EEF0FF 100%);
+  --gradient-hero: linear-gradient(135deg, #EEF2FF 0%, #F0F9FF 50%, #F5F3FF 100%);
+  --gradient-mesh: radial-gradient(at 40% 20%, #EEF2FF 0%, transparent 50%),
+                   radial-gradient(at 80% 0%, #E0E7FF 0%, transparent 40%),
+                   radial-gradient(at 0% 50%, #F0F9FF 0%, transparent 50%);
+
+  /* Typography Scale */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 17px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 42px;
+  --font-light: 300;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
+}
+
+/* Reset & Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  background-color: var(--bg-base);
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', sans-serif; /* Cal Sans fallback */
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+/* Layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+}
+
+.main-content {
+  flex: 1;
+  padding: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  animation: slideInUp 0.5s ease-out;
+}
+
+/* Top Navbar */
+.navbar {
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  transition: box-shadow 0.3s ease;
+}
+
+.navbar.scrolled {
+  box-shadow: var(--shadow-md);
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: var(--font-bold);
+}
+
+.logo-text {
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+.logo-text span {
+  font-weight: var(--font-light);
+  color: var(--text-secondary);
+}
+
+.navbar-center {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-muted);
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--brand-primary);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-bold);
+  font-size: var(--text-sm);
+}
+
+.user-name {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+}
+
+.logout-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+}
+
+.logout-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--brand-danger);
+}
+
+/* Utils */
+.hidden { display: none !important; }
+
+.section-hero {
+  background: var(--gradient-hero);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  margin-bottom: 32px;
+  border: 1px solid var(--border-light);
+}
+
+.section-title {
+  font-size: var(--text-3xl);
+  margin-bottom: 8px;
+}
+
+.section-subtitle {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.stat-badges {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stat-badge {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}

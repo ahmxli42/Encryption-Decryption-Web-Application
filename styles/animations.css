@@ -1,0 +1,140 @@
+/* 1. SHIMMER LOADING — used on output while waiting for API response */
+@keyframes shimmerLoad {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.shimmer-loading {
+  background: linear-gradient(90deg, #f0f0ff 25%, #e0e4ff 50%, #f0f0ff 75%);
+  background-size: 200% auto;
+  animation: shimmerLoad 1.5s linear infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* 2. FLOAT — cards hover effect */
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-4px); }
+}
+.float-hover:hover {
+  animation: floatUp 2s ease-in-out infinite;
+}
+
+/* 3. PULSE GLOW — active cipher pill */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: var(--shadow-brand); }
+  50%       { box-shadow: 0 8px 40px rgba(79, 70, 229, 0.45); }
+}
+
+/* 4. SLIDE IN UP — section entry */
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 5. TYPEWRITER — output text reveal */
+/* controlled by JS, this class sets the font */
+.typewriter-text { font-family: 'JetBrains Mono', monospace; }
+
+/* 6. SCALE IN — cipher info card appears */
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 7. RIPPLE — button click effect */
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.5; }
+  to   { transform: scale(4); opacity: 0; }
+}
+.btn-ripple-container { position: relative; overflow: hidden; }
+.btn-ripple-container .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  width: 40px; height: 40px;
+  margin-top: -20px; margin-left: -20px;
+  animation: ripple 0.6s linear;
+  pointer-events: none;
+}
+
+/* 8. TOAST SLIDE — notifications */
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(120%) scale(0.9); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes toastSlideOut {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to   { opacity: 0; transform: translateX(120%) scale(0.9); }
+}
+
+/* 9. STAGGER FADE — lists, history items, brute force rows */
+@keyframes staggerFade {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.stagger-1  { animation: staggerFade 0.4s ease both; animation-delay: 0ms; }
+.stagger-2  { animation: staggerFade 0.4s ease both; animation-delay: 60ms; }
+.stagger-3  { animation: staggerFade 0.4s ease both; animation-delay: 120ms; }
+.stagger-4  { animation: staggerFade 0.4s ease both; animation-delay: 180ms; }
+.stagger-5  { animation: staggerFade 0.4s ease both; animation-delay: 240ms; }
+.stagger-6  { animation: staggerFade 0.4s ease both; animation-delay: 300ms; }
+.stagger-7  { animation: staggerFade 0.4s ease both; animation-delay: 360ms; }
+.stagger-8  { animation: staggerFade 0.4s ease both; animation-delay: 420ms; }
+.stagger-9  { animation: staggerFade 0.4s ease both; animation-delay: 480ms; }
+
+/* 10. GRADIENT SHIFT — background mesh animation */
+@keyframes meshShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 11. STRENGTH BAR FILL */
+@keyframes barFill {
+  from { width: 0%; }
+  to   { width: var(--target-width); }
+}
+
+/* 12. SPIN — loading indicator */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border-light);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* 13. MORPH CHECK — copy button success */
+@keyframes morphCheck {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+/* 14. NAVBAR SHADOW ON SCROLL */
+.navbar-scrolled {
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.3s ease;
+}
+
+/* 15. MESH BG on body */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--gradient-mesh);
+  background-size: 400% 400%;
+  animation: meshShift 15s ease infinite;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.6;
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

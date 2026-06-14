@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptLab — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* 1. CSS reset + variables */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #4F46E5;
+      --brand-2: #7C3AED;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --bg: #F8F9FF;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-focus: rgba(79,70,229,0.4);
+      --text-1: #0F0E2E;
+      --text-2: #4B5563;
+      --text-3: #9CA3AF;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.10);
+      --shadow-brand: 0 8px 32px rgba(79,70,229,0.28);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --gradient-brand: linear-gradient(135deg, #4F46E5, #7C3AED);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      overflow-x: hidden;
+    }
+
+    /* 2. Splash screen CSS */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0A0A1A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease-in;
+    }
+    #splashScreen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #cipherCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #splashContent {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    #splashLogo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 48px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    #splashLogo.visible { opacity: 1; }
+
+    #splashLogoMark {
+      width: 44px;
+      height: 44px;
+      background: var(--gradient-brand);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 0 24px rgba(79,70,229,0.5);
+    }
+
+    #splashLogoText {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: white;
+      letter-spacing: 8px;
+    }
+
+    #splashHeading {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: clamp(32px, 5vw, 52px);
+      color: #FFFFFF;
+      margin-bottom: 20px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+    }
+
+    #splashSubheading {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: clamp(15px, 2vw, 19px);
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 52px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .cursor {
+      display: inline-block;
+      color: var(--brand);
+      font-weight: 300;
+      animation: blink 0.7s step-end infinite;
+      margin-left: 2px;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    #splashLoader {
+      width: min(360px, 80vw);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #splashLoader.visible { opacity: 1; }
+
+    #loaderTrack {
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    #loaderFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4F46E5, #7C3AED, #06B6D4);
+      border-radius: var(--radius-full);
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 8px rgba(79,70,229,0.6);
+    }
+
+    #loaderStatus {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 1px;
+      text-align: center;
+      transition: opacity 0.3s ease;
+    }
+
+    /* 3. Login screen CSS */
+    #loginScreen {
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── LEFT PANEL ──────────────────────────── */
+    .left-panel {
+      background: var(--gradient-brand);
+      padding: 60px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(at 30% 20%, rgba(255,255,255,0.12) 0%, transparent 60%),
+                  radial-gradient(at 80% 80%, rgba(0,0,0,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .left-logo {
+      font-size: 36px;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .left-logo span { opacity: 0.7; font-weight: 300; }
+    .left-tagline {
+      font-size: 16px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 48px;
+      line-height: 1.6;
+      position: relative;
+    }
+    .left-features {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+    .left-feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.9);
+      font-size: 15px;
+    }
+    .left-feature-icon {
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .left-footer {
+      position: absolute;
+      bottom: 32px;
+      left: 48px;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+    }
+
+    /* ── RIGHT PANEL ─────────────────────────── */
+    .right-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background: var(--surface);
+      position: relative;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 5;
+    }
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .auth-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--gradient-brand);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .auth-logo-text {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text-1);
+    }
+
+    /* ── TAB SWITCHER ── */
+    .tab-switcher {
+      display: flex;
+      gap: 4px;
+      background: #F3F4F6;
+      padding: 4px;
+      border-radius: var(--radius-full);
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 10;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 16px;
+      border: none;
+      border-radius: var(--radius-full);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-3);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+    .tab-btn:hover { color: var(--text-2); }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 6px;
+    }
+    .auth-subtitle {
+      font-size: 14px;
+      color: var(--text-3);
+      margin-bottom: 24px;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    /* ── SMOOTH TRANSITIONS ── */
+    .form-section {
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-hidden {
+      display: none !important;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    /* ── FIELDS ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 13px; font-weight: 500; color: var(--text-2); }
+    .field-input-wrap { position: relative; display: flex; align-items: center; }
+    .field-input {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text-1);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field-input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2); }
+    .field-input.valid { border-color: var(--success); }
+    .field-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--border-focus); }
+    .field-icon { position: absolute; right: 12px; font-size: 16px; cursor: pointer; color: var(--text-3); user-select: none; }
+    .field-error { font-size: 12px; color: var(--danger); display: none; }
+    .field-error.show { display: block; }
+
+    /* ── STRENGTH ── */
+    .strength-wrap { margin-top: 6px; }
+    .strength-track { height: 4px; background: var(--border); border-radius: var(--radius-full); overflow: hidden; }
+    .strength-fill { height: 100%; width: 0%; transition: width 0.3s ease, background-color 0.3s ease; }
+    .strength-label { font-size: 11px; margin-top: 4px; }
+
+    /* ── ERRORS ── */
+    .form-error-box {
+      padding: 12px 16px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: 13px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .form-error-box.show { display: block; }
+
+    /* 4. All animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── BUTTONS ── */
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      background: var(--gradient-brand);
+      color: white;
+      border: none;
+      border-radius: var(--radius-full);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(79,70,229,0.35); }
+    .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 768px) {
+      .page { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PHASE 1: SPLASH -->
+  <div id="splashScreen">
+    <canvas id="cipherCanvas"></canvas>
+    
+    <div id="splashContent">
+      <div id="splashLogo">
+        <div id="splashLogoMark">C</div>
+        <span id="splashLogoText">CRYPTLAB</span>
+      </div>
+      
+      <div id="splashHeading">
+        <span id="typewriterMain"></span>
+        <span id="cursorMain" class="cursor">|</span>
+      </div>
+      
+      <div id="splashSubheading">
+        <span id="typewriterSub"></span>
+        <span id="cursorSub" class="cursor" style="display:none">|</span>
+      </div>
+      
+      <div id="splashLoader">
+        <div id="loaderTrack">
+          <div id="loaderFill"></div>
+        </div>
+        <div id="loaderStatus">Initializing...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2: LOGIN (hidden until splash done) -->
+  <div id="loginScreen" style="display:none; opacity:0;">
+    <div class="page">
+      <!-- LEFT PANEL -->
+      <div class="left-panel">
+        <div class="left-logo">Crypt<span>Lab</span></div>
+        <div class="left-tagline">Professional encryption and decryption toolkit for learning and demonstration.</div>
+        <div class="left-features">
+          <div class="left-feature"><div class="left-feature-icon">✓</div>9 cipher algorithms</div>
+          <div class="left-feature"><div class="left-feature-icon">✓</div>AES-256 &amp; RSA-2048</div>
+          <div class="left-feature"><div class="left-feature-icon">✓</div>Brute force analysis</div>
+          <div class="left-feature"><div class="left-feature-icon">✓</div>Full history tracking</div>
+        </div>
+        <div class="left-footer">University Information Security Project</div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="right-panel">
+        <div class="auth-card">
+          <div class="auth-logo">
+            <div class="auth-logo-mark">C</div>
+            <div class="auth-logo-text">CryptLab</div>
+          </div>
+
+          <div class="tab-switcher" id="tabSwitcher">
+            <button class="tab-btn active" id="tabBtnLogin" type="button">Sign In</button>
+            <button class="tab-btn" id="tabBtnRegister" type="button">Create Account</button>
+          </div>
+
+          <!-- LOGIN SECTION -->
+          <div id="loginSection" class="form-section">
+            <div class="auth-title">Welcome back</div>
+            <div class="auth-subtitle">Sign in to access your encryption tools</div>
+            <form class="auth-form" id="loginForm" novalidate>
+              <div class="field">
+                <label class="field-label">Email address</label>
+                <input class="field-input" type="email" id="loginEmail" placeholder="you@example.com" required>
+                <span class="field-error" id="loginEmailError"></span>
+              </div>
+              <div class="field">
+                <label class="field-label">Password</label>
+                <div class="field-input-wrap">
+                  <input class="field-input" type="password" id="loginPassword" placeholder="Your password" required>
+                  <span class="field-icon" id="loginPassToggle">👁</span>
+                </div>
+                <span class="field-error" id="loginPasswordError"></span>
+              </div>
+              <div class="form-error-box" id="loginErrorBox"></div>
+              <button class="btn-submit" type="submit" id="loginBtn">Sign In</button>
+            </form>
+          </div>
+
+          <!-- REGISTER SECTION -->
+          <div id="registerSection" class="form-section section-hidden">
+            <div class="auth-title">Create account</div>
+            <div class="auth-subtitle">Join CryptLab and start encrypting</div>
+            <form class="auth-form" id="registerForm" novalidate>
+              <div class="field">
+                <label class="field-label">Username</label>
+                <input class="field-input" type="text" id="regUsername" placeholder="your_username" required>
+                <span class="field-error" id="regUsernameError"></span>
+              </div>
+              <div class="field">
+                <label class="field-label">Email address</label>
+                <input class="field-input" type="email" id="regEmail" placeholder="you@example.com" required>
+                <span class="field-error" id="regEmailError"></span>
+              </div>
+              <div class="field">
+                <label class="field-label">Password</label>
+                <div class="field-input-wrap">
+                  <input class="field-input" type="password" id="regPassword" placeholder="Min. 8 characters" required>
+                  <span class="field-icon" id="regPassToggle">👁</span>
+                </div>
+                <div class="strength-wrap">
+                  <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+                  <div class="strength-label" id="strengthLabel"></div>
+                </div>
+                <span class="field-error" id="regPasswordError"></span>
+              </div>
+              <div class="field">
+                <label class="field-label">Confirm password</label>
+                <input class="field-input" type="password" id="regConfirm" placeholder="Repeat password" required>
+                <span class="field-error" id="regConfirmError"></span>
+              </div>
+              <div class="form-error-box" id="registerErrorBox"></div>
+              <button class="btn-submit" type="submit" id="registerBtn">Create Account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { authAPI, setToken, getToken } from './js/api.js';
+
+    // PART 1: Splash JS
+    console.log("[App] Script initializing");
+
+    if (getToken()) {
+      window.location.href = 'index.html';
+    }
+
+    let animationFrameId;
+
+    function initCipherCanvas() {
+      console.log("[Splash] Initializing cipher canvas");
+      const canvas = document.getElementById('cipherCanvas');
+      const ctx    = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const CHARS   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*<>?/\\|{}[]+=~`ΑΒΓΔΕΖΗΘ01';
+      const COL_W   = 20;
+      const FONT_SZ = 14;
+      
+      let cols = [];
+
+      function initCols() {
+        const count = Math.floor(canvas.width / COL_W);
+        cols = [];
+        for (let i = 0; i < count; i++) {
+          let rand = Math.random();
+          let color = '#4F46E5';
+          if (rand > 0.4) color = '#7C3AED';
+          if (rand > 0.7) color = '#06B6D4';
+          if (rand > 0.9) color = 'rgba(255,255,255,0.15)';
+
+          cols.push({
+            x:      i * COL_W,
+            y:      Math.random() * canvas.height,
+            speed:  0.5 + Math.random(), 
+            color:  color,
+            chars:  [],
+            length: 8 + Math.floor(Math.random() * 16),
+          });
+        }
+      }
+      initCols();
+      window.addEventListener('resize', initCols);
+
+      const LABELS = ['AES-256','RSA-2048','SHA-256','C = M^e mod n','E(k,p) = c',
+                      'Kerckhoffs','Caesar+3','Vigenère','XOR','HMAC',
+                      'S-Box','Feistel','IV = rand()','PBKDF2','Base64'];
+      let particles = LABELS.map((label, i) => ({
+        label,
+        x:     (canvas.width / LABELS.length) * i + Math.random() * 60,
+        y:     Math.random() * canvas.height,
+        speed: 0.3 + Math.random() * 0.2,
+        alpha: 0.2 + Math.random() * 0.25,
+        size:  11 + Math.floor(Math.random() * 3),
+      }));
+
+      function drawGrid() {
+        ctx.strokeStyle = 'rgba(79,70,229,0.06)';
+        ctx.lineWidth = 1;
+        const gSize = 40;
+        for (let x = 0; x < canvas.width; x += gSize) {
+          ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += gSize) {
+          ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+      }
+
+      function animate() {
+        ctx.fillStyle = 'rgba(10,10,26,0.1)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        drawGrid();
+
+        ctx.font = `${FONT_SZ}px 'JetBrains Mono', monospace`;
+        cols.forEach(col => {
+          for (let i = 0; i < col.length; i++) {
+            const charY = col.y - i * (FONT_SZ + 4);
+            if (charY < 0 || charY > canvas.height) continue;
+            
+            const alpha = i === 0 ? 1 : Math.max(0, 1 - (i / col.length) * 1.2);
+            const char  = CHARS[Math.floor(Math.random() * CHARS.length)];
+            
+            if (i === 0) {
+              if (col.color.startsWith('rgba')) {
+                 ctx.fillStyle = col.color.replace(/[\d.]+\)$/, '1)');
+              } else {
+                 ctx.fillStyle = col.color;
+              }
+            } else {
+              ctx.fillStyle = col.color;
+            }
+            
+            ctx.globalAlpha = alpha;
+            ctx.fillText(char, col.x, charY);
+          }
+          ctx.globalAlpha = 1;
+
+          col.y += col.speed;
+          if (col.y - col.length * (FONT_SZ + 4) > canvas.height) {
+            col.y = 0;
+            let rand = Math.random();
+            let color = '#4F46E5';
+            if (rand > 0.4) color = '#7C3AED';
+            if (rand > 0.7) color = '#06B6D4';
+            if (rand > 0.9) color = 'rgba(255,255,255,0.15)';
+            col.color = color;
+          }
+        });
+
+        ctx.font = `12px 'JetBrains Mono', monospace`;
+        particles.forEach(p => {
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle   = 'rgba(79,70,229,0.4)';
+          ctx.fillText(p.label, p.x % canvas.width, p.y);
+          p.y -= p.speed;
+          if (p.y < -20) { p.y = canvas.height + 20; }
+          ctx.globalAlpha = 1;
+        });
+
+        animationFrameId = requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    function typewrite(elementId, text, speed, onDone) {
+      const el = document.getElementById(elementId);
+      el.textContent = '';
+      let i = 0;
+      const interval = setInterval(() => {
+        el.textContent += text[i];
+        i++;
+        if (i >= text.length) {
+          clearInterval(interval);
+          if (onDone) onDone();
+        }
+      }, speed);
+    }
+
+    function setStatus(text) {
+      const el = document.getElementById('loaderStatus');
+      el.style.opacity = '0';
+      setTimeout(() => {
+        el.textContent = text;
+        el.style.opacity = '1';
+      }, 300);
+    }
+
+    function runSplash() {
+      console.log("[Splash] Sequence started");
+      initCipherCanvas();
+
+      const splashLogo   = document.getElementById('splashLogo');
+      const cursorMain   = document.getElementById('cursorMain');
+      const cursorSub    = document.getElementById('cursorSub');
+      const splashLoader = document.getElementById('splashLoader');
+      const loaderFill   = document.getElementById('loaderFill');
+      const splashScreen = document.getElementById('splashScreen');
+      const loginScreen  = document.getElementById('loginScreen');
+
+      // 400ms -> logo
+      setTimeout(() => {
+        splashLogo.classList.add('visible');
+      }, 400);
+
+      // 900ms -> type main heading
+      setTimeout(() => {
+        typewrite('typewriterMain', 'Welcome to CryptLab', 60);
+      }, 900);
+
+      // 3000ms -> start subheading
+      setTimeout(() => {
+        cursorMain.style.display = 'none';
+        cursorSub.style.display = 'inline-block';
+        typewrite('typewriterSub', 'A project by Ahmed Ali & Bilal Tahir', 45);
+      }, 3000);
+
+      // 4700ms -> loading bar & init text
+      setTimeout(() => {
+        splashLoader.classList.add('visible');
+        loaderFill.style.width = '100%';
+        setStatus('Initializing...');
+      }, 4700);
+
+      // 5200ms -> Loading ciphers text
+      setTimeout(() => setStatus('Loading ciphers...'), 5200);
+
+      // 5800ms -> Ready text
+      setTimeout(() => setStatus('Ready ✓'), 5800);
+
+      // 6100ms -> Splash fade out
+      setTimeout(() => {
+        splashScreen.classList.add('fade-out');
+      }, 6100);
+
+      // 6700ms -> Show login
+      setTimeout(() => {
+        cancelAnimationFrame(animationFrameId);
+        splashScreen.style.display = 'none';
+        
+        loginScreen.style.display = 'block';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            loginScreen.style.transition = 'opacity 0.5s ease-out';
+            loginScreen.style.opacity    = '1';
+          });
+        });
+      }, 6700);
+    }
+
+    let splashStarted = false;
+    function startSplash() {
+      if (splashStarted) return;
+      splashStarted = true;
+      console.log("[App] Launching splash sequence");
+      runSplash();
+    }
+
+    // Try document.fonts.ready, but provide a fallback so it never hangs
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(startSplash);
+      // Fallback just in case fonts.ready promise never resolves (known issue in some browsers)
+      setTimeout(startSplash, 500); 
+    } else {
+      document.addEventListener('DOMContentLoaded', startSplash);
+      setTimeout(startSplash, 500);
+    }
+
+    // PART 2: Auth JS
+    const tabBtnLogin = document.getElementById('tabBtnLogin');
+    const tabBtnRegister = document.getElementById('tabBtnRegister');
+    const loginSection = document.getElementById('loginSection');
+    const registerSection = document.getElementById('registerSection');
+
+    function showTab(tab) {
+      if (tab === 'login') {
+        tabBtnLogin.classList.add('active');
+        tabBtnRegister.classList.remove('active');
+        registerSection.style.opacity = '0';
+        registerSection.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+          registerSection.classList.add('section-hidden');
+          loginSection.classList.remove('section-hidden');
+          loginSection.offsetHeight;
+          loginSection.style.opacity = '1';
+          loginSection.style.transform = 'translateY(0)';
+        }, 300);
+      } else {
+        tabBtnRegister.classList.add('active');
+        tabBtnLogin.classList.remove('active');
+        loginSection.style.opacity = '0';
+        loginSection.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+          loginSection.classList.add('section-hidden');
+          registerSection.classList.remove('section-hidden');
+          registerSection.offsetHeight;
+          registerSection.style.opacity = '1';
+          registerSection.style.transform = 'translateY(0)';
+        }, 300);
+      }
+    }
+
+    tabBtnLogin.addEventListener('click', () => showTab('login'));
+    tabBtnRegister.addEventListener('click', () => showTab('register'));
+
+    document.getElementById('loginPassToggle').onclick = () => {
+      const p = document.getElementById('loginPassword');
+      p.type = p.type === 'password' ? 'text' : 'password';
+      document.getElementById('loginPassToggle').textContent = p.type === 'password' ? '👁' : '🙈';
+    };
+    document.getElementById('regPassToggle').onclick = () => {
+      const p = document.getElementById('regPassword');
+      p.type = p.type === 'password' ? 'text' : 'password';
+      document.getElementById('regPassToggle').textContent = p.type === 'password' ? '👁' : '🙈';
+    };
+
+    function showError(inputId, errorId, msg) {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      input.classList.remove('valid');
+      input.classList.add('invalid');
+      err.textContent = msg;
+      err.classList.add('show');
+    }
+    
+    function clearError(inputId, errorId) {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      input.classList.remove('invalid');
+      input.classList.add('valid');
+      err.textContent = '';
+      err.classList.remove('show');
+    }
+
+    function resetError(inputId, errorId) {
+      const input = document.getElementById(inputId);
+      const err = document.getElementById(errorId);
+      input.classList.remove('invalid', 'valid');
+      err.textContent = '';
+      err.classList.remove('show');
+    }
+
+    const regUsername = document.getElementById('regUsername');
+    regUsername.addEventListener('input', () => {
+      const val = regUsername.value.trim();
+      if (!val) resetError('regUsername', 'regUsernameError');
+      else if (val.length < 3) showError('regUsername', 'regUsernameError', 'Username must be at least 3 characters');
+      else clearError('regUsername', 'regUsernameError');
+    });
+
+    const regEmail = document.getElementById('regEmail');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    regEmail.addEventListener('input', () => {
+      const val = regEmail.value.trim();
+      if (!val) resetError('regEmail', 'regEmailError');
+      else if (!emailRegex.test(val)) showError('regEmail', 'regEmailError', 'Please enter a valid email address');
+      else clearError('regEmail', 'regEmailError');
+    });
+
+    const regConfirm = document.getElementById('regConfirm');
+    const regPassword = document.getElementById('regPassword');
+    
+    function validateConfirm() {
+      const p1 = regPassword.value;
+      const p2 = regConfirm.value;
+      if (!p2) resetError('regConfirm', 'regConfirmError');
+      else if (p1 !== p2) showError('regConfirm', 'regConfirmError', "Passwords do not match");
+      else clearError('regConfirm', 'regConfirmError');
+    }
+    
+    regConfirm.addEventListener('input', validateConfirm);
+    regPassword.addEventListener('input', validateConfirm);
+
+    regPassword.addEventListener('input', (e) => {
+      const pw = e.target.value;
+      let score = 0;
+      if (pw.length >= 8) score++;
+      if (pw.length >= 12) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^a-zA-Z0-9]/.test(pw)) score++;
+      
+      const fill = document.getElementById('strengthFill');
+      const label = document.getElementById('strengthLabel');
+      const colors = ['var(--border)', '#EF4444', '#F59E0B', '#84CC16', '#10B981', '#4F46E5'];
+      const texts = ['', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+      
+      if (!pw) score = 0;
+      
+      fill.style.width = (score * 20) + '%';
+      fill.style.backgroundColor = colors[score];
+      label.textContent = texts[score];
+      label.style.color = colors[score];
+
+      if (!pw) resetError('regPassword', 'regPasswordError');
+      else if (pw.length < 8) showError('regPassword', 'regPasswordError', 'Password must be at least 8 characters');
+      else clearError('regPassword', 'regPasswordError');
+    });
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      console.log("[Auth] Login submit");
+      const btn = document.getElementById('loginBtn');
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return;
+      
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Signing in...';
+      try {
+        const data = await authAPI.login(email, password);
+        setToken(data.access_token);
+        console.log("[Auth] Success, redirecting");
+        window.location.href = 'index.html';
+      } catch (err) {
+        console.error("[Auth] Login failed", err);
+        const box = document.getElementById('loginErrorBox');
+        box.textContent = err.message || 'Login failed. Please try again.';
+        box.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Sign In';
+      }
+    };
+
+    document.getElementById('registerForm').onsubmit = async (e) => {
+      e.preventDefault();
+      console.log("[Auth] Register submit");
+      
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regConfirm').value;
+      
+      let hasError = false;
+      if (username.length < 3) { showError('regUsername', 'regUsernameError', 'Username must be at least 3 characters'); hasError = true; }
+      if (!emailRegex.test(email)) { showError('regEmail', 'regEmailError', 'Please enter a valid email address'); hasError = true; }
+      if (password.length < 8) { showError('regPassword', 'regPasswordError', 'Password must be at least 8 characters'); hasError = true; }
+      if (password !== confirm) { showError('regConfirm', 'regConfirmError', "Passwords do not match"); hasError = true; }
+      
+      if (hasError) {
+        document.getElementById('registerErrorBox').textContent = "Please fix the errors above.";
+        document.getElementById('registerErrorBox').classList.add('show');
+        return;
+      }
+      
+      document.getElementById('registerErrorBox').classList.remove('show');
+      
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Creating...';
+      try {
+        const data = await authAPI.register(username, email, password);
+        setToken(data.access_token);
+        console.log("[Auth] Register success, redirecting");
+        window.location.href = 'index.html';
+      } catch (err) {
+        console.error("[Auth] Register failed", err);
+        const box = document.getElementById('registerErrorBox');
+        box.textContent = err.message || 'Registration failed. Please try again.';
+        box.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Create Account';
+      }
+    };
+  </script>
+</body>
+</html>

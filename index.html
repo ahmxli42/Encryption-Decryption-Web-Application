@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptLab | Professional Encryption Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navbar -->
+        <nav class="navbar" id="main-navbar">
+            <div class="navbar-left">
+                <a href="#" class="logo">
+                    <div class="logo-icon">C</div>
+                    <div class="logo-text">Crypt<span>Lab</span></div>
+                </a>
+            </div>
+            <div class="navbar-center">
+                <span id="current-section-name">Encryption Lab</span>
+            </div>
+            <div class="navbar-right">
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-initial">U</div>
+                    <span class="user-name" id="display-username">User</span>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()" title="Logout">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+            </div>
+        </nav>
+
+        <div class="main-layout">
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <div class="nav-section-label">Tools</div>
+                <a href="#" class="nav-item active" onclick="showSection('encrypt')">
+                    <span>🔐</span> Encrypt / Decrypt
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('bruteforce')">
+                    <span>⚡</span> Brute Force Lab
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('analysis')">
+                    <span>📊</span> Frequency Analysis
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('keygen')">
+                    <span>🔑</span> Key Generator
+                </a>
+
+                <div class="nav-section-label">Reference</div>
+                <a href="#" class="nav-item" onclick="showSection('library')">
+                    <span>📖</span> Cipher Library
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('history')">
+                    <span>📋</span> History
+                </a>
+
+                <div class="nav-section-label">Account</div>
+                <a href="#" class="nav-item" onclick="showSection('profile')">
+                    <span>👤</span> Profile
+                </a>
+                <a href="#" class="nav-item" onclick="handleLogout()">
+                    <span>🚪</span> Logout
+                </a>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Encrypt / Decrypt Section -->
+                <section id="section-encrypt" class="app-section">
+                    <div class="section-hero">
+                        <h1 class="section-title">Encryption Lab</h1>
+                        <p class="section-subtitle">Select a cipher, enter your text, and secure your data with military-grade algorithms.</p>
+                        <div class="stat-badges">
+                            <div class="stat-badge">🔐 9 Ciphers</div>
+                            <div class="stat-badge">⚡ &lt;1ms avg</div>
+                            <div class="stat-badge">🛡️ AES-256 included</div>
+                        </div>
+                    </div>
+
+                    <div class="cipher-selection-area">
+                        <div class="cipher-type-tabs">
+                            <button class="type-tab active" onclick="filterCiphers('all')">ALL</button>
+                            <button class="type-tab" onclick="filterCiphers('classical')">CLASSICAL</button>
+                            <button class="type-tab" onclick="filterCiphers('modern')">MODERN</button>
+                            <button class="type-tab" onclick="filterCiphers('hash')">HASH</button>
+                        </div>
+
+                        <div class="cipher-pills-row" id="cipher-pills">
+                            <!-- Classical -->
+                            <div class="cipher-pill active" data-cipher="caesar" data-type="classical" onclick="selectCipher('caesar')">Caesar 🔤</div>
+                            <div class="cipher-pill" data-cipher="vigenere" data-type="classical" onclick="selectCipher('vigenere')">Vigenère 🔑</div>
+                            <div class="cipher-pill" data-cipher="atbash" data-type="classical" onclick="selectCipher('atbash')">Atbash 🔄</div>
+                            <div class="cipher-pill" data-cipher="railfence" data-type="classical" onclick="selectCipher('railfence')">Rail Fence 🚂</div>
+                            <div class="cipher-pill" data-cipher="playfair" data-type="classical" onclick="selectCipher('playfair')">Playfair 🎯</div>
+                            <div class="cipher-pill" data-cipher="rot13" data-type="classical" onclick="selectCipher('rot13')">ROT13 ♾️</div>
+                            <!-- Modern -->
+                            <div class="cipher-pill" data-cipher="aes" data-type="modern" onclick="selectCipher('aes')">AES 🛡️</div>
+                            <div class="cipher-pill" data-cipher="rsa" data-type="modern" onclick="selectCipher('rsa')">RSA 🔐</div>
+                            <!-- Hash -->
+                            <div class="cipher-pill" data-cipher="sha256" data-type="hash" onclick="selectCipher('sha256')">SHA-256 #️⃣</div>
+                        </div>
+
+                        <!-- Cipher Info Card -->
+                        <div id="cipher-info-card" class="cipher-info-card">
+                            <div class="cipher-info-header">
+                                <div class="cipher-info-title">
+                                    <span id="info-icon">🔤</span>
+                                    <span id="info-name">Caesar Cipher</span>
+                                </div>
+                                <div id="info-badge" class="badge badge-classical">Classical</div>
+                            </div>
+                            <p id="info-description" class="cipher-info-description">Shift-based substitution. Each letter is replaced by a letter some fixed number of positions down the alphabet.</p>
+                            <div class="cipher-info-stats">
+                                <div class="cipher-stat-item">Security: <span id="info-security" class="cipher-stat-value">1/10 (Broken)</span></div>
+                                <div class="cipher-stat-item">Key: <span id="info-key-type" class="cipher-stat-value">Shift (0-25)</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input / Output Grid -->
+                    <div class="io-grid">
+                        <div class="io-box">
+                            <div class="io-box-header">
+                                <span class="io-box-label">Input</span>
+                                <span class="io-box-counter" id="input-counter">0 chars</span>
+                            </div>
+                            <textarea id="input-text" class="io-textarea" placeholder="Enter text to encrypt or decrypt..."></textarea>
+                            <div class="io-footer-actions">
+                                <button class="btn-ghost" onclick="clearInput()">Clear</button>
+                            </div>
+                        </div>
+
+                        <button class="io-swap-btn" onclick="swapIO()" title="Swap Input/Output">⇄</button>
+
+                        <div class="io-box">
+                            <div class="io-box-header">
+                                <span class="io-box-label">Output</span>
+                                <span class="io-box-counter" id="output-counter">0 chars</span>
+                            </div>
+                            <textarea id="output-text" class="io-textarea" placeholder="Result will appear here..." readonly></textarea>
+                            <div class="io-footer-actions">
+                                <button class="btn-ghost" onclick="copyOutput()">Copy</button>
+                                <button class="btn-ghost" onclick="downloadOutput()">Download</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Input Section -->
+                    <div id="key-section" class="key-input-section">
+                        <label class="form-label">Encryption Key</label>
+                        <div class="key-input-wrapper">
+                            <span class="key-input-icon">🔑</span>
+                            <input type="text" id="cipher-key" class="key-input" placeholder="Enter key...">
+                            <span id="key-status" class="key-input-status"></span>
+                        </div>
+                        <div id="key-actions" class="key-actions">
+                            <!-- Dynamic buttons like "Generate AES Key" go here -->
+                        </div>
+                    </div>
+
+                    <!-- RSA Specific Keys -->
+                    <div id="rsa-keys" class="key-input-section" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Public Key (for Encryption)</label>
+                            <textarea id="rsa-public-key" class="io-textarea" style="min-height: 100px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md);" placeholder="Paste public key..."></textarea>
+                        </div>
+                        <div class="form-group" style="margin-top: 16px;">
+                            <label class="form-label">Private Key (for Decryption)</label>
+                            <textarea id="rsa-private-key" class="io-textarea" style="min-height: 100px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md);" placeholder="Paste private key..."></textarea>
+                        </div>
+                        <div class="key-actions" style="margin-top: 12px;">
+                            <button class="btn btn-secondary" onclick="generateRSAKeys()">Generate Key Pair</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-row" style="display: flex; gap: 16px; align-items: center; margin-top: 32px;">
+                        <button id="encrypt-btn" class="btn btn-primary" onclick="handleCipherAction('encrypt')">ENCRYPT</button>
+                        <button id="decrypt-btn" class="btn btn-secondary" onclick="handleCipherAction('decrypt')">DECRYPT</button>
+                        <span id="execution-time" style="font-size: 12px; color: var(--text-muted); margin-left: auto;"></span>
+                    </div>
+                </section>
+
+                <!-- Brute Force Section -->
+                <section id="section-bruteforce" class="app-section" style="display: none;">
+                    <div class="section-hero">
+                        <h1 class="section-title">Brute Force Lab</h1>
+                        <p class="section-subtitle">Crack classical ciphers by trying every possible key combination instantly.</p>
+                    </div>
+                    
+                    <div class="io-box" style="margin-bottom: 24px;">
+                        <div class="io-box-header"><span class="io-box-label">Ciphertext to Crack</span></div>
+                        <textarea id="brute-input" class="io-textarea" placeholder="Paste encrypted text here..."></textarea>
+                    </div>
+
+                    <button id="run-brute-btn" class="btn btn-primary" onclick="runBruteForce()">RUN BRUTE FORCE</button>
+
+                    <div id="brute-results-container" style="margin-top: 32px; display: none;">
+                        <h3 style="margin-bottom: 16px;">Potential Matches</h3>
+                        <table class="brute-table" id="brute-results-table">
+                            <!-- Results will be injected here -->
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Frequency Analysis Section -->
+                <section id="section-analysis" class="app-section" style="display: none;">
+                    <div class="section-hero">
+                        <h1 class="section-title">Frequency Analysis</h1>
+                        <p class="section-subtitle">Analyze letter patterns to identify the cipher type and potential shifts.</p>
+                    </div>
+
+                    <div class="io-box" style="margin-bottom: 24px;">
+                        <div class="io-box-header"><span class="io-box-label">Text to Analyze</span></div>
+                        <textarea id="analysis-input" class="io-textarea" placeholder="Enter text to analyze..."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="runFrequencyAnalysis()">ANALYZE TEXT</button>
+
+                    <div id="analysis-results" style="margin-top: 32px; display: none;">
+                        <div class="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                            <div class="stat-card">
+                                <div class="stat-number" id="stat-ic">0.000</div>
+                                <div class="stat-label">Index of Coincidence</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="stat-detected">Unknown</div>
+                                <div class="stat-label">Detected Cipher Type</div>
+                            </div>
+                        </div>
+
+                        <div class="freq-chart" id="freq-chart">
+                            <!-- Bars will be injected here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History Section -->
+                <section id="section-history" class="app-section" style="display: none;">
+                    <div class="section-hero">
+                        <h1 class="section-title">Encryption History</h1>
+                        <p class="section-subtitle">Manage your previous operations and access your favorite encryptions.</p>
+                    </div>
+
+                    <div id="history-list" class="history-list">
+                        <!-- History items injected here -->
+                    </div>
+
+                    <div id="history-empty" style="display: none; text-align: center; padding: 48px;">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
+                        <h3>No history yet</h3>
+                        <p class="text-muted">Your encryption and decryption tasks will appear here.</p>
+                    </div>
+
+                    <div class="pagination" style="display: flex; justify-content: center; gap: 16px; margin-top: 32px;">
+                        <button class="btn btn-ghost" id="history-prev" onclick="changeHistoryPage(-1)">Previous</button>
+                        <button class="btn btn-ghost" id="history-next" onclick="changeHistoryPage(1)">Next</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Offline Banner -->
+    <div id="offline-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--brand-warning); color: white; padding: 12px; text-align: center; z-index: 1000; font-weight: 600;">
+        ⚠️ Running in offline mode — backend server unavailable. Some features may be limited.
+        <button onclick="this.parentElement.style.display='none'" style="background: none; border: none; color: white; margin-left: 20px; cursor: pointer;">✕</button>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
